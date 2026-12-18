@@ -1,385 +1,156 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Seni Seviyorum ♡</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sana Bir Buket ♡</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{overflow:hidden;background:#080310;color:white;font-family:Georgia,serif}
-canvas{display:block}
-#title{
- position:fixed;top:6%;width:100%;text-align:center;
- pointer-events:none;z-index:2;
- font-size:clamp(24px,5vw,48px);
- color:#ffe0fa;letter-spacing:3px;
- text-shadow:0 0 15px #e77aff,0 0 35px #a52cff;
-}
-#sub{
- position:fixed;bottom:5%;width:100%;text-align:center;
- color:#d8b9e8;font:11px Arial;letter-spacing:3px;
- pointer-events:none;
-}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030207;color:#fff;font-family:Georgia,serif}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .title{position:fixed;top:5%;left:0;width:100%;text-align:center;pointer-events:none;text-shadow:0 0 22px #dca7ff;z-index:2}
+  .title h1{margin:0;font-weight:400;font-size:clamp(28px,6vw,58px);letter-spacing:.12em}
+  .hint{position:fixed;bottom:4%;left:0;width:100%;text-align:center;color:#bbaac8;font:11px Arial,sans-serif;letter-spacing:.14em;pointer-events:none;z-index:2}
 </style>
 </head>
 <body>
-
-<div id="title">SENİ SEVİYORUM ♡</div>
-<div id="sub">AŞK HER DİLDE GÜZELDİR</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<div class="title"><h1>LOVE ♥ YOU</h1></div>
+<div class="hint">SÜRÜKLE • YAKINLAŞTIR</div>
+<canvas id="c"></canvas>
 <script>
-(() => {
-if(!window.THREE){
- document.body.innerHTML="3D kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.";
- return;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let w = 0, h = 0, dpr = 1;
+let yaw = 0.25, pitch = -0.22, dist = 520;
+let dragging = false, lx = 0, ly = 0;
+const t0 = performance.now();
+
+function resize(){
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  w = window.innerWidth;
+  h = window.innerHeight;
+  canvas.width = Math.floor(w * dpr);
+  canvas.height = Math.floor(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
+resize();
+addEventListener('resize', resize);
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x080310);
-scene.fog=new THREE.FogExp2(0x080310,.025);
-
-const camera=new THREE.PerspectiveCamera(
- 55,innerWidth/innerHeight,.1,1000
-);
-camera.position.set(0,0,12);
-
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.outputEncoding=THREE.sRGBEncoding;
-document.body.appendChild(renderer.domElement);
-
-scene.add(new THREE.AmbientLight(0xffffff,1.3));
-
-const light=new THREE.PointLight(0xffb5fa,2,30);
-light.position.set(0,5,8);
-scene.add(light);
-
-const light2=new THREE.PointLight(0x8b4dff,2,30);
-light2.position.set(-5,-3,5);
-scene.add(light2);
-
-// Yıldızlar
-const starGeo=new THREE.BufferGeometry();
-const starPos=[];
-for(let i=0;i<650;i++){
- starPos.push(
-  (Math.random()-.5)*35,
-  (Math.random()-.5)*25,
-  (Math.random()-.5)*18
- );
-}
-starGeo.setAttribute(
- 'position',new THREE.Float32BufferAttribute(starPos,3)
-);
-const starMat=new THREE.PointsMaterial({
- color:0xffe5ff,size:.045,transparent:true,opacity:.8
+canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if(!dragging) return;
+  yaw += (e.clientX - lx) * 0.008;
+  pitch = Math.max(-1.1, Math.min(1.1, pitch + (e.clientY - ly) * 0.008));
+  lx = e.clientX; ly = e.clientY;
 });
-const stars=new THREE.Points(starGeo,starMat);
-scene.add(stars);
+canvas.addEventListener('pointerup', () => dragging = false);
+canvas.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(260, Math.min(900, dist + e.deltaY * 0.4)); }, { passive:false });
 
-// Çok dilli seni seviyorum yazıları
-const words=[
-"Seni seviyorum","I love you","Je t'aime","Te amo",
-"Ich liebe dich","Ti amo","Eu te amo","Я тебя люблю",
-"愛してる","사랑해","أحبك","我爱你",
-"मैं तुमसे प्यार करता हूँ","Σ' αγαπώ","Ik hou van jou",
-"Jag älskar dig","Kocham cię","Miluji tě","Szeretlek",
-"Я кохаю тебе","Aşkım","Volim te","Seni seviyorum",
-"Te quiero","Mi amas vin","Nakupenda","Ana behibak",
-"Jeg elsker deg","Mahal kita","T'estimo",
-"Ez ji te hez dikim","আমি তোমায় ভালোবাসি",
-"நான் உன்னை காதலிக்கிறேன்","ฉันรักคุณ",
-"אני אוהב אותך","أنت حبيبي","Love forever",
-"Ты моя любовь","Mon amour","Forever yours",
-"Te iubesc","Kocham Cię","♡ Seni seviyorum ♡"
+function rot(x, y, z){
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const x1 = x * cy - z * sy;
+  const z1 = x * sy + z * cy;
+  const cx = Math.cos(pitch), sx = Math.sin(pitch);
+  const y1 = y * cx - z1 * sx;
+  const z2 = y * sx + z1 * cx;
+  return [x1, y1, z2];
+}
+function proj(x, y, z){
+  const [rx, ry, rz] = rot(x, y, z);
+  const f = dist / (dist + rz + 460);
+  return { x: w * 0.5 + rx * f, y: h * 0.54 + ry * f, z: rz, f };
+}
+
+const stars = Array.from({length: 140}, () => ({
+  x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + 0.4, p: Math.random() * 6.28
+}));
+
+const flowers = [
+  { x: -115, y: -62, z: -10, s: 0.95, c1: '#c87dff', c2: '#5d1fa8' },
+  { x:  115, y: -62, z: -10, s: 0.95, c1: '#6cc4ff', c2: '#184fa8' },
+  { x:  -62, y: -96, z:  28, s: 0.92, c1: '#ff6b9d', c2: '#9e133b' },
+  { x:   62, y: -96, z:  28, s: 0.92, c1: '#b4a5d6', c2: '#231b36' },
+  { x:    0, y: -135, z:  12, s: 1.15, c1: '#fff0f6', c2: '#f29bc1', lily: true }
 ];
 
-// Yazı texture
-function makeText(text,color){
- const c=document.createElement("canvas");
- const x=c.getContext("2d");
- c.width=512;c.height=128;
- x.font="bold 43px Georgia";
- x.textAlign="center";
- x.textBaseline="middle";
- x.shadowColor=color;
- x.shadowBlur=18;
- x.fillStyle=color;
- x.fillText(text,256,64,490);
- const texture=new THREE.CanvasTexture(c);
- texture.minFilter=THREE.LinearFilter;
- const mat=new THREE.SpriteMaterial({
-  map:texture,transparent:true,depthWrite:false
- });
- return new THREE.Sprite(mat);
+function drawFlower(fl, time){
+  const sway = Math.sin(time * 1.5 + fl.x * 0.02) * 5;
+  const top = proj(fl.x + sway, fl.y, fl.z);
+  const base = proj(fl.x * 0.22, 165, fl.z * 0.22);
+
+  ctx.beginPath();
+  ctx.moveTo(base.x, base.y);
+  ctx.quadraticCurveTo(fl.x * 0.6, (top.y + base.y) * 0.52, top.x, top.y + 12);
+  ctx.strokeStyle = '#2d7a4f';
+  ctx.lineWidth = Math.max(2, 6 * top.f);
+  ctx.stroke();
+
+  const petals = fl.lily ? 6 : 12;
+  const radius = (fl.lily ? 46 : 36) * fl.s * top.f;
+  for(let i = 0; i < petals; i++){
+    const a = (i / petals) * Math.PI * 2 + time * 0.25;
+    const ring = i < petals / 2 ? 0.58 : 1.0;
+    const px = top.x + Math.cos(a) * radius * ring;
+    const py = top.y + Math.sin(a) * radius * ring * 0.72;
+    const g = ctx.createRadialGradient(px, py, 1, px, py, radius * 0.75);
+    g.addColorStop(0, fl.c1);
+    g.addColorStop(1, fl.c2);
+    ctx.beginPath();
+    ctx.ellipse(px, py, radius * 0.56, radius * 0.36, a, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.globalAlpha = 0.92;
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.beginPath();
+  ctx.arc(top.x, top.y, Math.max(4, 11 * fl.s * top.f), 0, Math.PI * 2);
+  ctx.fillStyle = fl.lily ? '#ffd580' : '#ffe6f2';
+  ctx.fill();
 }
 
-const colors=[
- "#ffc2ed","#d89aff","#83d8ff",
- "#fff0fa","#ff8bb7","#c7b2ff"
-];
+function frame(now){
+  const t = (now - t0) * 0.001;
+  const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+  bg.addColorStop(0, '#190c2e');
+  bg.addColorStop(1, '#030207');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
 
-const textSprites=[];
-const targets=[];
+  for(const s of stars){
+    const alpha = 0.35 + 0.65 * Math.sin(t * 2 + s.p);
+    ctx.fillStyle = `rgba(245,225,255,${alpha.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
-function bouquetTarget(i){
- const flowerIndex=i%5;
- const ring=Math.floor(i/5);
- const centers=[
-  [-2.2,2.0],[-1.1,2.7],[0,3.1],[1.1,2.7],[2.2,2.0]
- ];
- const center=centers[flowerIndex];
- const angle=i*2.399;
- const radius=.25+(ring%4)*.18;
- return new THREE.Vector3(
-  center[0]+Math.cos(angle)*radius,
-  center[1]+Math.sin(angle)*radius*.7,
-  Math.sin(i*1.7)*.8
- );
+  const wrapTopL = proj(-135, 10, 0), wrapTopR = proj(135, 10, 0), wrapBot = proj(0, 195, 0);
+  const wg = ctx.createLinearGradient(wrapTopL.x, wrapTopL.y, wrapBot.x, wrapBot.y);
+  wg.addColorStop(0, 'rgba(245,228,255,0.26)');
+  wg.addColorStop(1, 'rgba(120,76,185,0.18)');
+  ctx.beginPath();
+  ctx.moveTo(wrapTopL.x, wrapTopL.y);
+  ctx.lineTo(wrapTopR.x, wrapTopR.y);
+  ctx.lineTo(wrapBot.x, wrapBot.y);
+  ctx.closePath();
+  ctx.fillStyle = wg;
+  ctx.strokeStyle = 'rgba(235,198,255,0.55)';
+  ctx.lineWidth = 1.5;
+  ctx.fill();
+  ctx.stroke();
+
+  const sorted = [...flowers].sort((a, b) => rot(a.x, a.y, a.z)[2] - rot(b.x, b.y, b.z)[2]);
+  for(const fl of sorted) drawFlower(fl, t);
+
+  const knot = proj(0, 118, 22);
+  ctx.beginPath();
+  ctx.arc(knot.x, knot.y, 12 * knot.f, 0, Math.PI * 2);
+  ctx.fillStyle = '#ff79b0';
+  ctx.fill();
+
+  requestAnimationFrame(frame);
 }
-
-words.forEach((word,i)=>{
- const color=colors[i%colors.length];
- const sprite=makeText(word,color);
- sprite.scale.set(1.45,.36,1);
- sprite.position.set(
-  (Math.random()-.5)*17,
-  (Math.random()-.5)*12,
-  (Math.random()-.5)*8
- );
- scene.add(sprite);
- textSprites.push(sprite);
- targets.push(bouquetTarget(i));
-});
-
-// 3D çiçekler
-const flowerGroup=new THREE.Group();
-scene.add(flowerGroup);
-
-const flowerCenters=[
- [-2.2,2.0,0],
- [-1.1,2.7,.2],
- [0,3.1,.5],
- [1.1,2.7,.2],
- [2.2,2.0,0]
-];
-
-const flowerColors=[
- 0x9d38dc,
- 0x2379ed,
- 0xe42b68,
- 0x211a35,
- 0xffd5ed
-];
-
-const petals=[];
-
-flowerCenters.forEach((center,index)=>{
- const group=new THREE.Group();
- group.position.set(...center);
- flowerGroup.add(group);
-
- const petalMat=new THREE.MeshStandardMaterial({
-  color:flowerColors[index],
-  roughness:.35,
-  metalness:.05,
-  side:THREE.DoubleSide
- });
-
- for(let j=0;j<12;j++){
-  const petal=new THREE.Mesh(
-   new THREE.SphereGeometry(1,16,12),
-   petalMat
-  );
-  const a=j*Math.PI/6;
-  petal.position.set(
-   Math.cos(a)*.48,
-   Math.sin(a)*.38,
-   Math.sin(a)*.2
-  );
-  petal.scale.set(.42,.23,.13);
-  petal.rotation.z=a;
-  petal.scale.multiplyScalar(.001);
-  group.add(petal);
-  petals.push({mesh:petal,delay:index*.2+j*.025});
- }
-
- const centerMesh=new THREE.Mesh(
-  new THREE.SphereGeometry(.22,24,24),
-  new THREE.MeshStandardMaterial({
-   color:index===4?0xffd76d:0xffe6bd,
-   emissive:index===4?0x9c5615:0x442211,
-   emissiveIntensity:.5
-  })
- );
- centerMesh.scale.setScalar(.001);
- group.add(centerMesh);
- petals.push({mesh:centerMesh,delay:index*.2+.6});
-});
-
-// Saplar ve buket yaprakları
-const stemMat=new THREE.MeshStandardMaterial({
- color:0x287c4a,roughness:.8
-});
-
-for(let i=0;i<5;i++){
- const x=flowerCenters[i][0];
- const curve=new THREE.QuadraticBezierCurve3(
-  new THREE.Vector3(x,1.9,0),
-  new THREE.Vector3(x*.4,-.2,.1),
-  new THREE.Vector3(0,-2.6,.2)
- );
- const stem=new THREE.Mesh(
-  new THREE.TubeGeometry(curve,24,.035,8,false),
-  stemMat
- );
- flowerGroup.add(stem);
-}
-
-for(let i=0;i<8;i++){
- const leaf=new THREE.Mesh(
-  new THREE.SphereGeometry(1,16,12),
-  new THREE.MeshStandardMaterial({color:0x347c49})
- );
- leaf.position.set((i-3.5)*.36,-.1+(i%3)*.45,.2);
- leaf.scale.set(.48,.13,.08);
- leaf.rotation.z=(i-3)*.25;
- flowerGroup.add(leaf);
-}
-
-// Buket kağıdı
-const paperShape=new THREE.Shape();
-paperShape.moveTo(-2.5,1.4);
-paperShape.lineTo(2.5,1.4);
-paperShape.lineTo(0,-3.2);
-paperShape.close();
-
-const paper=new THREE.Mesh(
- new THREE.ShapeGeometry(paperShape),
- new THREE.MeshStandardMaterial({
-  color:0x9d6cc4,
-  transparent:true,
-  opacity:.24,
-  side:THREE.DoubleSide
- })
-);
-paper.position.z=-.9;
-flowerGroup.add(paper);
-
-// Kurdele
-const ribbonMat=new THREE.MeshStandardMaterial({
- color:0xff6caa,metalness:.2,roughness:.3
-});
-const knot=new THREE.Mesh(
- new THREE.SphereGeometry(.18,20,20),ribbonMat
-);
-knot.position.set(0,-1.6,.6);
-knot.scale.set(.8,1.2,.5);
-flowerGroup.add(knot);
-
-for(let side of [-1,1]){
- const bow=new THREE.Mesh(
-  new THREE.SphereGeometry(.3,20,20),ribbonMat
- );
- bow.position.set(side*.34,-1.6,.6);
- bow.scale.set(1.5,.65,.35);
- bow.rotation.z=side*.4;
- flowerGroup.add(bow);
-}
-
-// Animasyon
-let start=performance.now();
-let rotation=0;
-let dragging=false;
-let lastX=0;
-let zoom=1;
-
-function ease(x){
- return x*x*(3-2*x);
-}
-
-function animate(now){
- requestAnimationFrame(animate);
- const t=(now-start)/1000;
-
- stars.rotation.y=t*.012;
- stars.rotation.x=Math.sin(t*.1)*.04;
-
- // Yazılar önce etrafta dolaşır, sonra buket şeklini alır
- const progress=ease(Math.max(0,Math.min(1,(t-1)/7)));
-
- textSprites.forEach((sprite,i)=>{
-  const target=targets[i];
-  const x=Math.sin(t*.7+i*2)*.035;
-  const startPos=sprite.userData.start ||
-   (sprite.userData.start=sprite.position.clone());
-
-  sprite.position.lerpVectors(
-   startPos,
-   target,
-   progress
-  );
-  sprite.position.x+=x*(1-progress);
-  sprite.material.opacity=Math.min(1,.3+progress*.7);
-  sprite.material.rotation=Math.sin(t+i)*.04;
- });
-
- // Çiçekler yazılar birleştikten sonra açılır
- const bloom=Math.max(0,Math.min(1,(t-7)/3));
-
- petals.forEach(p=>{
-  const amount=ease(Math.max(0,Math.min(1,
-   (bloom*3-p.delay*.2)
-  )));
-  p.mesh.scale.set(
-   (p.mesh.userData.sx||(
-    p.mesh.userData.sx=p.mesh.scale.x/.001
-   ))*amount,
-   (p.mesh.userData.sy||(
-    p.mesh.userData.sy=p.mesh.scale.y/.001
-   ))*amount,
-   (p.mesh.userData.sz||(
-    p.mesh.userData.sz=p.mesh.scale.z/.001
-   ))*amount
-  );
- });
-
- flowerGroup.rotation.y=rotation+Math.sin(t*.35)*.07;
- flowerGroup.rotation.x=Math.sin(t*.3)*.035;
- flowerGroup.scale.setScalar(zoom);
-
- renderer.render(scene,camera);
-}
-requestAnimationFrame(animate);
-
-// Fare ve dokunmatik döndürme
-renderer.domElement.addEventListener("pointerdown",e=>{
- dragging=true;
- lastX=e.clientX;
- renderer.domElement.setPointerCapture(e.pointerId);
-});
-renderer.domElement.addEventListener("pointermove",e=>{
- if(!dragging)return;
- rotation+=(e.clientX-lastX)*.008;
- lastX=e.clientX;
-});
-renderer.domElement.addEventListener("pointerup",()=>dragging=false);
-renderer.domElement.addEventListener("pointercancel",()=>dragging=false);
-
-renderer.domElement.addEventListener("wheel",e=>{
- e.preventDefault();
- zoom=Math.max(.65,Math.min(1.5,zoom-e.deltaY*.001));
-},{passive:false});
-
-addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
-});
-})();
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>
