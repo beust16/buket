@@ -22,7 +22,7 @@
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 let w = 0, h = 0, dpr = 1;
-let yaw = 0.16, pitch = -0.24, dist = 540;
+let yaw = 0.18, pitch = -0.26, dist = 540;
 let dragging = false, lx = 0, ly = 0;
 const t0 = performance.now();
 
@@ -37,21 +37,15 @@ function resize(){
 resize();
 addEventListener('resize', resize);
 
-canvas.addEventListener('pointerdown', e => {
-  dragging = true; lx = e.clientX; ly = e.clientY;
-  canvas.setPointerCapture(e.pointerId);
-});
+canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => {
   if(!dragging) return;
   yaw += (e.clientX - lx) * 0.008;
   pitch = Math.max(-1.05, Math.min(0.95, pitch + (e.clientY - ly) * 0.008));
   lx = e.clientX; ly = e.clientY;
 });
-canvas.addEventListener('pointerup', () => { dragging = false; });
-canvas.addEventListener('wheel', e => {
-  e.preventDefault();
-  dist = Math.max(280, Math.min(920, dist + e.deltaY * 0.4));
-}, { passive: false });
+canvas.addEventListener('pointerup', () => dragging = false);
+canvas.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(280, Math.min(920, dist + e.deltaY * 0.4)); }, { passive:false });
 
 function rot(x, y, z){
   const cy = Math.cos(yaw), sy = Math.sin(yaw);
@@ -68,16 +62,17 @@ function proj(x, y, z){
   return { x: w * 0.5 + rx * f, y: h * 0.56 + ry * f, z: rz, f };
 }
 
-const stars = Array.from({ length: 160 }, () => ({
+const stars = Array.from({length: 140}, () => ({
   x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + 0.4, p: Math.random() * 6.28
 }));
 
+// Ortada beyaz lilyum; etrafında mor, mavi, kırmızı ve siyah gül (toplam 5 çiçek)
 const flowers = [
-  { type: 'rose', x: -125, y: -48,  z: -12, s: 0.96, c1: '#c47aff', c2: '#55189e', core: '#e9c8ff' },
-  { type: 'rose', x:  125, y: -48,  z: -12, s: 0.96, c1: '#63b8ff', c2: '#13469e', core: '#cdeaff' },
-  { type: 'rose', x:  -66, y: -88,  z:  28, s: 0.92, c1: '#ff4b72', c2: '#8a0b28', core: '#ff9eb5' },
-  { type: 'rose', x:   66, y: -88,  z:  28, s: 0.92, c1: '#5a5070', c2: '#0f0c16', core: '#9285b0' },
-  { type: 'lily', x:    0, y: -142, z:  10, s: 1.24, c1: '#ffffff', c2: '#f3d8e6', core: '#ffcf5c' }
+  { name: 'purple-rose', type: 'rose', x: -125, y: -48,  z: -12, s: 0.96, c1: '#c47aff', c2: '#55189e', core: '#e9c8ff' },
+  { name: 'blue-rose',   type: 'rose', x:  125, y: -48,  z: -12, s: 0.96, c1: '#63b8ff', c2: '#13469e', core: '#cdeaff' },
+  { name: 'red-rose',    type: 'rose', x:  -66, y: -88,  z:  28, s: 0.92, c1: '#ff4b72', c2: '#8a0b28', core: '#ff9eb5' },
+  { name: 'black-rose',  type: 'rose', x:   66, y: -88,  z:  28, s: 0.92, c1: '#433c54', c2: '#08060c', core: '#6c6282' },
+  { name: 'white-lily',  type: 'lily', x:    0, y: -142, z:  10, s: 1.22, c1: '#ffffff', c2: '#f3d8e6', core: '#ffcf5c' }
 ];
 
 function drawStem(fl, sway){
@@ -92,21 +87,11 @@ function drawStem(fl, sway){
   ctx.lineWidth = Math.max(2.5, 6.5 * top.f);
   ctx.lineCap = 'round';
   ctx.stroke();
-
-  const leaf = proj((fl.x + base.x * 0) * 0.42 + sway * 0.25, 92, fl.z * 0.35);
-  ctx.save();
-  ctx.translate(leaf.x, leaf.y);
-  ctx.rotate(fl.x < 0 ? -0.55 : 0.55);
-  ctx.beginPath();
-  ctx.ellipse(0, 0, Math.max(8, 22 * top.f), Math.max(3.5, 8.5 * top.f), 0, 0, Math.PI * 2);
-  ctx.fillStyle = '#378c5b';
-  ctx.fill();
-  ctx.restore();
 }
 
 function drawRose(fl, time, sway){
   const top = proj(fl.x + sway, fl.y, fl.z);
-  const rBase = 35 * fl.s * top.f;
+  const rBase = 34 * fl.s * top.f;
 
   for(let i = 0; i < 8; i++){
     const a = (i / 8) * Math.PI * 2 + time * 0.16;
@@ -120,6 +105,7 @@ function drawRose(fl, time, sway){
     ctx.fillStyle = g;
     ctx.fill();
   }
+
   for(let i = 0; i < 6; i++){
     const a = (i / 6) * Math.PI * 2 - time * 0.14 + 0.5;
     const px = top.x + Math.cos(a) * rBase * 0.46;
@@ -132,6 +118,7 @@ function drawRose(fl, time, sway){
     ctx.fillStyle = g;
     ctx.fill();
   }
+
   ctx.beginPath();
   ctx.arc(top.x, top.y, Math.max(4, rBase * 0.25), 0, Math.PI * 2);
   ctx.fillStyle = fl.core;
@@ -140,7 +127,7 @@ function drawRose(fl, time, sway){
 
 function drawLily(fl, time, sway){
   const top = proj(fl.x + sway, fl.y, fl.z);
-  const len = 56 * fl.s * top.f;
+  const len = 54 * fl.s * top.f;
 
   for(let i = 0; i < 6; i++){
     const a = (i / 6) * Math.PI * 2 + Math.sin(time * 0.6 + i) * 0.04;
@@ -166,6 +153,7 @@ function drawLily(fl, time, sway){
     ctx.stroke();
     ctx.restore();
   }
+
   for(let i = 0; i < 6; i++){
     const a = (i / 6) * Math.PI * 2 + 0.3;
     const sx = top.x + Math.cos(a) * len * 0.36;
@@ -181,6 +169,7 @@ function drawLily(fl, time, sway){
     ctx.fillStyle = '#c8733c';
     ctx.fill();
   }
+
   ctx.beginPath();
   ctx.arc(top.x, top.y, Math.max(4, 8.5 * top.f), 0, Math.PI * 2);
   ctx.fillStyle = fl.core;
@@ -189,6 +178,7 @@ function drawLily(fl, time, sway){
 
 function frame(now){
   const t = (now - t0) * 0.001;
+
   const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
   bg.addColorStop(0, '#1b0d33');
   bg.addColorStop(1, '#030207');
