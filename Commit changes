@@ -1,307 +1,385 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sana Bir Buket ♡</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seni Seviyorum ♡</title>
 <style>
-  *{box-sizing:border-box}
-  html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:#030207;color:#fff;font-family:Georgia,serif}
-  body{min-height:100svh;min-height:100dvh}
-  #scene{position:fixed;inset:0;overflow:hidden;touch-action:none}
-  #scene canvas{display:block;width:100%;height:100%;touch-action:none;transition:opacity 2s ease}
-  body.heart-mode #scene canvas{opacity:0}
-  .veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 20%,rgba(0,0,0,.28) 72%,#030207 100%)}
-  .heading{position:fixed;top:max(5%,env(safe-area-inset-top));left:0;width:100%;padding:0 14px;text-align:center;pointer-events:none;text-shadow:0 0 22px #dca7ff;transition:opacity 1.5s}
-  .heading small{display:block;letter-spacing:.45em;text-transform:uppercase;color:#d9c2e8;font:11px Arial,sans-serif;margin-bottom:12px}
-  .heading h1{font-weight:400;font-size:clamp(30px,6vw,62px);margin:0;letter-spacing:.12em}
-  .heading p{font:13px Arial,sans-serif;letter-spacing:.18em;color:#c6b4d0;margin-top:12px}
-  .hint{position:fixed;bottom:max(4%,env(safe-area-inset-bottom));left:0;width:100%;padding:0 12px;text-align:center;color:#bbaac8;font:11px Arial,sans-serif;letter-spacing:.12em;pointer-events:none}
-  #heartScene{position:fixed;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity 2s ease;z-index:2}
-  #heartScene.active{opacity:1}
-  #heartCanvas{width:min(94vw,760px);height:min(72vh,760px);overflow:visible}
-  .heart-caption{position:fixed;top:10%;left:0;width:100%;text-align:center;color:#f3c9e4;text-shadow:0 0 18px #ed82c4;letter-spacing:.18em;font:clamp(12px,2vw,16px) Arial,sans-serif;opacity:0;transition:opacity 2s;pointer-events:none}
-  #heartScene.active .heart-caption{opacity:1}
-  #heartScene.active ~ .hint{opacity:0}
-  .starfield{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 2s}
-  .starfield.active{opacity:1}
-  .star{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;box-shadow:0 0 8px 3px #f6bce4,0 0 20px 6px #d58ac4;animation:twinkle 2.4s ease-in-out infinite alternate}
-  @keyframes twinkle{from{transform:scale(.55);opacity:.35}to{transform:scale(1.8);opacity:1}}
-  @media(max-width:600px){
-    .heading{top:max(4%,env(safe-area-inset-top))}
-    .heading small{font-size:9px;letter-spacing:.28em;margin-bottom:9px}
-    .heading h1{font-size:clamp(27px,9vw,42px)}
-    .heading p{font-size:10px;letter-spacing:.12em;margin-top:9px}
-    .hint{font-size:9px;letter-spacing:.08em}
-  }
-  .heart{color:#ef9cc9}
-  #loading{position:fixed;inset:0;display:grid;place-items:center;background:#030207;z-index:5;color:#e9c8ef;letter-spacing:.25em;font:12px Arial,sans-serif;transition:opacity 1s}
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow:hidden;background:#080310;color:white;font-family:Georgia,serif}
+canvas{display:block}
+#title{
+ position:fixed;top:6%;width:100%;text-align:center;
+ pointer-events:none;z-index:2;
+ font-size:clamp(24px,5vw,48px);
+ color:#ffe0fa;letter-spacing:3px;
+ text-shadow:0 0 15px #e77aff,0 0 35px #a52cff;
+}
+#sub{
+ position:fixed;bottom:5%;width:100%;text-align:center;
+ color:#d8b9e8;font:11px Arial;letter-spacing:3px;
+ pointer-events:none;
+}
 </style>
 </head>
 <body>
-<div id="loading">SANA BİR BUKET HAZIRLANIYOR…</div>
-<div id="scene"></div>
-<div class="veil"></div>
-<div id="heartScene" aria-hidden="true">
-  <div class="heart-caption">HER DİLDE AYNI ŞEY: SENİ SEVİYORUM</div>
-  <canvas id="heartCanvas"></canvas>
-</div>
-<div class="starfield" id="starfield"></div>
-<header class="heading">
-  <small>bir tutam renk, bir sürü sevgi</small>
-  <h1>LOVE <span class="heart">♥</span> YOU</h1>
-  <p>SENİN İÇİN • SONSUZA DEK</p>
-</header>
-<div class="hint">FAREYLE SÜRÜKLE • YAKINLAŞTIRMAK İÇİN KAYDIR</div>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-  }
+<div id="title">SENİ SEVİYORUM ♡</div>
+<div id="sub">AŞK HER DİLDE GÜZELDİR</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+if(!window.THREE){
+ document.body.innerHTML="3D kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.";
+ return;
 }
-</script>
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const host = document.getElementById('scene');
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x030207);
-scene.fog = new THREE.FogExp2(0x030207, 0.035);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x080310);
+scene.fog=new THREE.FogExp2(0x080310,.025);
 
-const camera = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, .1, 100);
-camera.position.set(0, 4.6, 13.8);
-const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const camera=new THREE.PerspectiveCamera(
+ 55,innerWidth/innerHeight,.1,1000
+);
+camera.position.set(0,0,12);
+
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
 renderer.setSize(innerWidth,innerHeight);
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.25;
-host.appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+document.body.appendChild(renderer.domElement);
 
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.enablePan = false;
-controls.minDistance = 8;
-controls.maxDistance = 21;
-controls.maxPolarAngle = Math.PI*.78;
-controls.target.set(0,2.0,0);
+scene.add(new THREE.AmbientLight(0xffffff,1.3));
 
-scene.add(new THREE.AmbientLight(0xffffff,1.25));
-const key = new THREE.PointLight(0xffd8f0,90,30); key.position.set(-4,8,6); scene.add(key);
-const fill = new THREE.PointLight(0x8c9cff,65,25); fill.position.set(5,4,-5); scene.add(fill);
-const rim = new THREE.PointLight(0xff4c9a,45,20); rim.position.set(0,2,5); scene.add(rim);
+const light=new THREE.PointLight(0xffb5fa,2,30);
+light.position.set(0,5,8);
+scene.add(light);
 
-const bouquet = new THREE.Group(); scene.add(bouquet);
-const mat = (color, rough=.48, metal=0) => new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,side:THREE.DoubleSide});
-const green=mat(0x245c3b), green2=mat(0x397b50), stemMat=mat(0x286442);
-const gold=mat(0xf4c9a0,.28,.25);
+const light2=new THREE.PointLight(0x8b4dff,2,30);
+light2.position.set(-5,-3,5);
+scene.add(light2);
 
-function makePetal(color, width, length, curl=0.25) {
-  const verts=[], idx=[];
-  const nx=18, ny=24;
-  for(let j=0;j<=ny;j++){
-    const v=j/ny;
-    for(let i=0;i<=nx;i++){
-      const u=i/nx, x=(u-.5)*width*(Math.sin(Math.PI*(v*.82+.08))*.75+.25);
-      const y=v*length;
-      const z= Math.sin(v*Math.PI)*curl + Math.pow(u-.5,2)*.42 + Math.sin(v*Math.PI*2)*.035;
-      verts.push(x,y,z);
-    }
-  }
-  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
-    const a=j*(nx+1)+i,b=a+nx+1;
-    idx.push(a,b,a+1,b,b+1,a+1);
-  }
-  const g=new THREE.BufferGeometry();
-  g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
-  g.setIndex(idx); g.computeVertexNormals();
-  return new THREE.Mesh(g,mat(color,.34,.02));
+// Yıldızlar
+const starGeo=new THREE.BufferGeometry();
+const starPos=[];
+for(let i=0;i<650;i++){
+ starPos.push(
+  (Math.random()-.5)*35,
+  (Math.random()-.5)*25,
+  (Math.random()-.5)*18
+ );
 }
-function addStem(parent,x,z,height=2.35,lean=0){
-  const curve=new THREE.CatmullRomCurve3([
-    new THREE.Vector3(x,0,z),new THREE.Vector3(x+lean*.35,height*.4,z),
-    new THREE.Vector3(x+lean*.8,height*.75,z),new THREE.Vector3(x+lean,height,z)
-  ]);
-  const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,24,.045,8,false),stemMat);
-  parent.add(mesh);
-  for(let k=0;k<2;k++){
-    const leaf=new THREE.Mesh(makePetal(k?0x39764b:0x285f3e,.48,.95,.08), k?green2:green);
-    leaf.position.set(x+lean*.35+(k?-.12:.12),height*(.34+k*.18),z);
-    leaf.rotation.set(.15,k?-.7:.7,k?-.7:.55);
-    leaf.scale.set(1,1,.7); parent.add(leaf);
-  }
-}
-function rose(parent, color, x,z,scale=1, tilt=0){
-  const g=new THREE.Group(); g.position.set(x,2.1,z); g.scale.setScalar(scale); g.rotation.z=tilt; parent.add(g);
-  for(let i=0;i<5;i++){
-    const s=new THREE.Mesh(makePetal(0x28613d,.25,.75,.08),green);
-    s.rotation.y=i*Math.PI*2/5; s.rotation.x=1.2; s.position.y=-.12; g.add(s);
-  }
-  const layers=[{n:9,r:.48,w:.49,l:.9,a:.12},{n:8,r:.34,w:.43,l:.78,a:.48},{n:7,r:.20,w:.34,l:.62,a:.82},{n:5,r:.09,w:.25,l:.46,a:1.12}];
-  layers.forEach((L,li)=>{
-    for(let i=0;i<L.n;i++){
-      const p=new THREE.Mesh(makePetal(color,L.w,L.l,.22),mat(color,.32));
-      const a=i/L.n*Math.PI*2+li*.36;
-      p.position.set(Math.cos(a)*L.r,li*.075,Math.sin(a)*L.r);
-      p.rotation.set(-.16-L.a*.35, -a+Math.PI/2, L.a+Math.sin(i*4)*.08);
-      p.rotation.y=a;
-      g.add(p);
-    }
-  });
-  const center=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),mat(color,.26));
-  center.position.y=.27; center.scale.set(1,.55,1); g.add(center);
-  addStem(parent,x,z,2.3, -x*.15);
-  return g;
-}
-function lily(parent,x,z,scale=1){
-  const g=new THREE.Group();g.position.set(x,2.55,z);g.scale.setScalar(scale);parent.add(g);
-  for(let i=0;i<6;i++){
-    const p=new THREE.Mesh(makePetal(i%2?0xffe7ee:0xffc6da,.55,1.55,.52),mat(i%2?0xffe7ee:0xffc6da,.28));
-    const a=i*Math.PI/3;
-    p.rotation.set(-.32, a, -.55);
-    p.position.set(Math.cos(a)*.12,0,Math.sin(a)*.12);
-    p.rotation.y=a;
-    g.add(p);
-    const vein=new THREE.Mesh(new THREE.CylinderGeometry(.006,.003,.9,5),mat(0xd98ba9,.55));
-    vein.position.set(Math.cos(a)*.08,.37,Math.sin(a)*.08);
-    vein.rotation.z=.15; vein.rotation.x=Math.PI/2;
-    g.add(vein);
-  }
-  const center=new THREE.Mesh(new THREE.SphereGeometry(.16,18,12),gold);
-  center.position.y=.32; g.add(center);
-  for(let i=0;i<6;i++){
-    const st=new THREE.Mesh(new THREE.CylinderGeometry(.012,.008,.58,6),gold);
-    const a=i*Math.PI/3;
-    st.position.set(Math.cos(a)*.2,.5,Math.sin(a)*.2);
-    st.rotation.z=-.45; st.rotation.x=.4; g.add(st);
-    const tip=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),mat(0xb36a37));
-    tip.position.set(Math.cos(a)*.31,.76,Math.sin(a)*.31);g.add(tip);
-  }
-  addStem(parent,x,z,2.8,0);
-  return g;
-}
-
-const flowers=[];
-flowers.push(rose(bouquet,0x8d42d0,-2.65,-.1,.92,-.1));
-flowers.push(rose(bouquet,0x267bdc,2.65,-.1,.92,.1));
-flowers.push(rose(bouquet,0xc51f48,-1.45,-.75,.82,.06));
-flowers.push(rose(bouquet,0x24202d,1.45,-.75,.82,-.06));
-flowers.push(lily(bouquet,0,0,1.0));
-
-const count=innerWidth < 700 ? 850 : 1400, positions=new Float32Array(count*3), phases=new Float32Array(count);
-for(let i=0;i<count;i++){
-  const r=2+Math.random()*5, a=Math.random()*Math.PI*2;
-  positions[i*3]=Math.cos(a)*r;
-  positions[i*3+1]=Math.random()*7-1;
-  positions[i*3+2]=Math.sin(a)*r*.65;
-  phases[i]=Math.random()*Math.PI*2;
-}
-const pg=new THREE.BufferGeometry();
-pg.setAttribute('position',new THREE.BufferAttribute(positions,3));
-const pm=new THREE.PointsMaterial({color:0xe8c8ff,size:.025,transparent:true,opacity:.72,blending:THREE.AdditiveBlending,depthWrite:false});
-const particles=new THREE.Points(pg,pm);scene.add(particles);
-
-const halo=new THREE.Mesh(new THREE.CircleGeometry(4.8,80),new THREE.MeshBasicMaterial({color:0x24102e,transparent:true,opacity:.32}));
-halo.rotation.x=-Math.PI/2;halo.position.y=-.03;scene.add(halo);
-
-const clock=new THREE.Clock();
-function animate(){
-  const t=clock.getElapsedTime();
-  bouquet.rotation.y=Math.sin(t*.22)*.12;
-  bouquet.position.y=Math.sin(t*.8)*.045;
-  flowers.forEach((f,i)=>{f.rotation.z=Math.sin(t*.55+i)*.018;});
-  const arr=pg.attributes.position.array;
-  for(let i=0;i<count;i++) arr[i*3+1]+=.0025*Math.sin(t+phases[i]);
-  pg.attributes.position.needsUpdate=true;
-  controls.update();renderer.render(scene,camera);
-}
-setTimeout(()=>{const l=document.getElementById('loading');l.style.opacity='0';setTimeout(()=>l.remove(),1100)},900);
-
-const heartLayer = document.getElementById('heartScene');
-const heartCanvas = document.getElementById('heartCanvas');
-const heartCtx = heartCanvas.getContext('2d');
-const starfield = document.getElementById('starfield');
-const loveWords = ['Seni seviyorum — Türkçe','I love you — English','Je t’aime — Français','Te amo — Español','Ich liebe dich — Deutsch','Ti amo — Italiano'];
-let heartParticles = [], heartStart = 0;
-function buildHeart(){
-  const w=Math.min(heartCanvas.clientWidth||700,760);
-  const h=Math.min(heartCanvas.clientHeight||700,760);
-  const dpr=Math.min(devicePixelRatio||1,2);
-  heartCanvas.width=Math.floor(w*dpr);heartCanvas.height=Math.floor(h*dpr);
-  heartCtx.setTransform(dpr,0,0,dpr,0,0);
-  const size=Math.min(w,h)*.43;
-  heartParticles=[];
-  let index=0;
-  for(let row=0;row<33;row++){
-    const ny=-.98+row*(1.96/32);
-    for(let col=0;col<39;col++){
-      const nx=-1.05+col*(2.1/38);
-      const xx=nx*17, yy=ny*17;
-      const equation=Math.pow(xx*xx+yy*yy-1,3)-xx*xx*yy*yy*yy;
-      if(equation<=0 && Math.random()>.13){
-        heartParticles.push({x:w/2+nx*size,y:h/2+ny*size,word:loveWords[index++%loveWords.length],size:9+Math.random()*5,phase:Math.random()*Math.PI*2,drift:Math.random()*5+2});
-      }
-    }
-  }
-}
-function drawHeart(now){
-  const w=heartCanvas.clientWidth,h=heartCanvas.clientHeight;
-  heartCtx.clearRect(0,0,w,h);
-  const elapsed=(now-heartStart)/1000;
-  const progress=Math.min(1,elapsed/2.8);
-  heartParticles.forEach((p,i)=>{
-    const appear=Math.min(1,Math.max(0,(progress*1.45-(i%17)/17)*2.2));
-    if(appear<=0)return;
-    const pulse=1+.035*Math.sin(elapsed*2.1+p.phase);
-    const drift=Math.sin(elapsed*.8+p.phase)*p.drift*.25;
-    heartCtx.save();
-    heartCtx.globalAlpha=appear*(.72+.28*Math.sin(elapsed*2+p.phase));
-    heartCtx.translate(w/2+(p.x-w/2)*pulse, h/2+(p.y-h/2)*pulse+drift);
-    heartCtx.font=`${p.size}px Georgia, serif`;
-    heartCtx.textAlign='center';
-    heartCtx.textBaseline='middle';
-    heartCtx.shadowColor='#f19aca';
-    heartCtx.shadowBlur=12;
-    heartCtx.fillStyle=i%4===0?'#ffe1f2':'#eab0d4';
-    heartCtx.fillText(p.word,0,0);
-    heartCtx.restore();
-  });
-  if(heartLayer.classList.contains('active')) requestAnimationFrame(drawHeart);
-}
-function showHeart(){
-  document.body.classList.add('heart-mode');
-  document.querySelector('.heading').style.opacity='0';
-  heartLayer.classList.add('active');
-  heartLayer.setAttribute('aria-hidden','false');
-  starfield.classList.add('active');
-  heartStart=performance.now();
-  buildHeart();
-  requestAnimationFrame(drawHeart);
-  for(let i=0;i<34;i++){
-    const s=document.createElement('i');s.className='star';
-    s.style.left=(Math.random()*100)+'%';s.style.top=(Math.random()*100)+'%';
-    s.style.animationDelay=(Math.random()*2)+'s';starfield.appendChild(s);
-  }
-}
-setTimeout(showHeart,12000);
-addEventListener('resize',()=>{
-  camera.aspect=innerWidth/Math.max(innerHeight,1);
-  camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 1.8));
-  renderer.setSize(innerWidth,innerHeight);
+starGeo.setAttribute(
+ 'position',new THREE.Float32BufferAttribute(starPos,3)
+);
+const starMat=new THREE.PointsMaterial({
+ color:0xffe5ff,size:.045,transparent:true,opacity:.8
 });
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden) renderer.setAnimationLoop(null);
-  else renderer.setAnimationLoop(animate);
+const stars=new THREE.Points(starGeo,starMat);
+scene.add(stars);
+
+// Çok dilli seni seviyorum yazıları
+const words=[
+"Seni seviyorum","I love you","Je t'aime","Te amo",
+"Ich liebe dich","Ti amo","Eu te amo","Я тебя люблю",
+"愛してる","사랑해","أحبك","我爱你",
+"मैं तुमसे प्यार करता हूँ","Σ' αγαπώ","Ik hou van jou",
+"Jag älskar dig","Kocham cię","Miluji tě","Szeretlek",
+"Я кохаю тебе","Aşkım","Volim te","Seni seviyorum",
+"Te quiero","Mi amas vin","Nakupenda","Ana behibak",
+"Jeg elsker deg","Mahal kita","T'estimo",
+"Ez ji te hez dikim","আমি তোমায় ভালোবাসি",
+"நான் உன்னை காதலிக்கிறேன்","ฉันรักคุณ",
+"אני אוהב אותך","أنت حبيبي","Love forever",
+"Ты моя любовь","Mon amour","Forever yours",
+"Te iubesc","Kocham Cię","♡ Seni seviyorum ♡"
+];
+
+// Yazı texture
+function makeText(text,color){
+ const c=document.createElement("canvas");
+ const x=c.getContext("2d");
+ c.width=512;c.height=128;
+ x.font="bold 43px Georgia";
+ x.textAlign="center";
+ x.textBaseline="middle";
+ x.shadowColor=color;
+ x.shadowBlur=18;
+ x.fillStyle=color;
+ x.fillText(text,256,64,490);
+ const texture=new THREE.CanvasTexture(c);
+ texture.minFilter=THREE.LinearFilter;
+ const mat=new THREE.SpriteMaterial({
+  map:texture,transparent:true,depthWrite:false
+ });
+ return new THREE.Sprite(mat);
+}
+
+const colors=[
+ "#ffc2ed","#d89aff","#83d8ff",
+ "#fff0fa","#ff8bb7","#c7b2ff"
+];
+
+const textSprites=[];
+const targets=[];
+
+function bouquetTarget(i){
+ const flowerIndex=i%5;
+ const ring=Math.floor(i/5);
+ const centers=[
+  [-2.2,2.0],[-1.1,2.7],[0,3.1],[1.1,2.7],[2.2,2.0]
+ ];
+ const center=centers[flowerIndex];
+ const angle=i*2.399;
+ const radius=.25+(ring%4)*.18;
+ return new THREE.Vector3(
+  center[0]+Math.cos(angle)*radius,
+  center[1]+Math.sin(angle)*radius*.7,
+  Math.sin(i*1.7)*.8
+ );
+}
+
+words.forEach((word,i)=>{
+ const color=colors[i%colors.length];
+ const sprite=makeText(word,color);
+ sprite.scale.set(1.45,.36,1);
+ sprite.position.set(
+  (Math.random()-.5)*17,
+  (Math.random()-.5)*12,
+  (Math.random()-.5)*8
+ );
+ scene.add(sprite);
+ textSprites.push(sprite);
+ targets.push(bouquetTarget(i));
 });
-renderer.setAnimationLoop(animate);
+
+// 3D çiçekler
+const flowerGroup=new THREE.Group();
+scene.add(flowerGroup);
+
+const flowerCenters=[
+ [-2.2,2.0,0],
+ [-1.1,2.7,.2],
+ [0,3.1,.5],
+ [1.1,2.7,.2],
+ [2.2,2.0,0]
+];
+
+const flowerColors=[
+ 0x9d38dc,
+ 0x2379ed,
+ 0xe42b68,
+ 0x211a35,
+ 0xffd5ed
+];
+
+const petals=[];
+
+flowerCenters.forEach((center,index)=>{
+ const group=new THREE.Group();
+ group.position.set(...center);
+ flowerGroup.add(group);
+
+ const petalMat=new THREE.MeshStandardMaterial({
+  color:flowerColors[index],
+  roughness:.35,
+  metalness:.05,
+  side:THREE.DoubleSide
+ });
+
+ for(let j=0;j<12;j++){
+  const petal=new THREE.Mesh(
+   new THREE.SphereGeometry(1,16,12),
+   petalMat
+  );
+  const a=j*Math.PI/6;
+  petal.position.set(
+   Math.cos(a)*.48,
+   Math.sin(a)*.38,
+   Math.sin(a)*.2
+  );
+  petal.scale.set(.42,.23,.13);
+  petal.rotation.z=a;
+  petal.scale.multiplyScalar(.001);
+  group.add(petal);
+  petals.push({mesh:petal,delay:index*.2+j*.025});
+ }
+
+ const centerMesh=new THREE.Mesh(
+  new THREE.SphereGeometry(.22,24,24),
+  new THREE.MeshStandardMaterial({
+   color:index===4?0xffd76d:0xffe6bd,
+   emissive:index===4?0x9c5615:0x442211,
+   emissiveIntensity:.5
+  })
+ );
+ centerMesh.scale.setScalar(.001);
+ group.add(centerMesh);
+ petals.push({mesh:centerMesh,delay:index*.2+.6});
+});
+
+// Saplar ve buket yaprakları
+const stemMat=new THREE.MeshStandardMaterial({
+ color:0x287c4a,roughness:.8
+});
+
+for(let i=0;i<5;i++){
+ const x=flowerCenters[i][0];
+ const curve=new THREE.QuadraticBezierCurve3(
+  new THREE.Vector3(x,1.9,0),
+  new THREE.Vector3(x*.4,-.2,.1),
+  new THREE.Vector3(0,-2.6,.2)
+ );
+ const stem=new THREE.Mesh(
+  new THREE.TubeGeometry(curve,24,.035,8,false),
+  stemMat
+ );
+ flowerGroup.add(stem);
+}
+
+for(let i=0;i<8;i++){
+ const leaf=new THREE.Mesh(
+  new THREE.SphereGeometry(1,16,12),
+  new THREE.MeshStandardMaterial({color:0x347c49})
+ );
+ leaf.position.set((i-3.5)*.36,-.1+(i%3)*.45,.2);
+ leaf.scale.set(.48,.13,.08);
+ leaf.rotation.z=(i-3)*.25;
+ flowerGroup.add(leaf);
+}
+
+// Buket kağıdı
+const paperShape=new THREE.Shape();
+paperShape.moveTo(-2.5,1.4);
+paperShape.lineTo(2.5,1.4);
+paperShape.lineTo(0,-3.2);
+paperShape.close();
+
+const paper=new THREE.Mesh(
+ new THREE.ShapeGeometry(paperShape),
+ new THREE.MeshStandardMaterial({
+  color:0x9d6cc4,
+  transparent:true,
+  opacity:.24,
+  side:THREE.DoubleSide
+ })
+);
+paper.position.z=-.9;
+flowerGroup.add(paper);
+
+// Kurdele
+const ribbonMat=new THREE.MeshStandardMaterial({
+ color:0xff6caa,metalness:.2,roughness:.3
+});
+const knot=new THREE.Mesh(
+ new THREE.SphereGeometry(.18,20,20),ribbonMat
+);
+knot.position.set(0,-1.6,.6);
+knot.scale.set(.8,1.2,.5);
+flowerGroup.add(knot);
+
+for(let side of [-1,1]){
+ const bow=new THREE.Mesh(
+  new THREE.SphereGeometry(.3,20,20),ribbonMat
+ );
+ bow.position.set(side*.34,-1.6,.6);
+ bow.scale.set(1.5,.65,.35);
+ bow.rotation.z=side*.4;
+ flowerGroup.add(bow);
+}
+
+// Animasyon
+let start=performance.now();
+let rotation=0;
+let dragging=false;
+let lastX=0;
+let zoom=1;
+
+function ease(x){
+ return x*x*(3-2*x);
+}
+
+function animate(now){
+ requestAnimationFrame(animate);
+ const t=(now-start)/1000;
+
+ stars.rotation.y=t*.012;
+ stars.rotation.x=Math.sin(t*.1)*.04;
+
+ // Yazılar önce etrafta dolaşır, sonra buket şeklini alır
+ const progress=ease(Math.max(0,Math.min(1,(t-1)/7)));
+
+ textSprites.forEach((sprite,i)=>{
+  const target=targets[i];
+  const x=Math.sin(t*.7+i*2)*.035;
+  const startPos=sprite.userData.start ||
+   (sprite.userData.start=sprite.position.clone());
+
+  sprite.position.lerpVectors(
+   startPos,
+   target,
+   progress
+  );
+  sprite.position.x+=x*(1-progress);
+  sprite.material.opacity=Math.min(1,.3+progress*.7);
+  sprite.material.rotation=Math.sin(t+i)*.04;
+ });
+
+ // Çiçekler yazılar birleştikten sonra açılır
+ const bloom=Math.max(0,Math.min(1,(t-7)/3));
+
+ petals.forEach(p=>{
+  const amount=ease(Math.max(0,Math.min(1,
+   (bloom*3-p.delay*.2)
+  )));
+  p.mesh.scale.set(
+   (p.mesh.userData.sx||(
+    p.mesh.userData.sx=p.mesh.scale.x/.001
+   ))*amount,
+   (p.mesh.userData.sy||(
+    p.mesh.userData.sy=p.mesh.scale.y/.001
+   ))*amount,
+   (p.mesh.userData.sz||(
+    p.mesh.userData.sz=p.mesh.scale.z/.001
+   ))*amount
+  );
+ });
+
+ flowerGroup.rotation.y=rotation+Math.sin(t*.35)*.07;
+ flowerGroup.rotation.x=Math.sin(t*.3)*.035;
+ flowerGroup.scale.setScalar(zoom);
+
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+
+// Fare ve dokunmatik döndürme
+renderer.domElement.addEventListener("pointerdown",e=>{
+ dragging=true;
+ lastX=e.clientX;
+ renderer.domElement.setPointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener("pointermove",e=>{
+ if(!dragging)return;
+ rotation+=(e.clientX-lastX)*.008;
+ lastX=e.clientX;
+});
+renderer.domElement.addEventListener("pointerup",()=>dragging=false);
+renderer.domElement.addEventListener("pointercancel",()=>dragging=false);
+
+renderer.domElement.addEventListener("wheel",e=>{
+ e.preventDefault();
+ zoom=Math.max(.65,Math.min(1.5,zoom-e.deltaY*.001));
+},{passive:false});
+
+addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+})();
 </script>
 </body>
 </html>
-```[cite: 4]
-
-Kaydedip **Commit changes** dedikten sonra linkin için de `index.html` içine şu satırı koy:
-`<a href="buket.html">Buketi Hazırla ♡</a>`[cite: 4]
