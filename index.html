@@ -190,4 +190,53 @@ function frame(now){
   ctx.fillRect(0, 0, w, h);
 
   for(const s of stars){
-    const alpha = 0.3 + 0.65 * Math.
+    const alpha = 0.3 + 0.65 * Math.sin(t * 2 + s.p);
+    ctx.fillStyle = `rgba(245,225,255,${alpha.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Saplar arkada
+  for(const fl of flowers){
+    const sway = Math.sin(t * 1.4 + fl.x * 0.02) * 5;
+    drawStem(fl, sway);
+  }
+
+  // Buket kağıdı
+  const wrapTopL = proj(-142, 18, 0), wrapTopR = proj(142, 18, 0), wrapBot = proj(0, 205, 0);
+  const wg = ctx.createLinearGradient(wrapTopL.x, wrapTopL.y, wrapBot.x, wrapBot.y);
+  wg.addColorStop(0, 'rgba(245,228,255,0.24)');
+  wg.addColorStop(1, 'rgba(110,66,178,0.16)');
+  ctx.beginPath();
+  ctx.moveTo(wrapTopL.x, wrapTopL.y);
+  ctx.lineTo(wrapTopR.x, wrapTopR.y);
+  ctx.lineTo(wrapBot.x, wrapBot.y);
+  ctx.closePath();
+  ctx.fillStyle = wg;
+  ctx.strokeStyle = 'rgba(235,198,255,0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.fill();
+  ctx.stroke();
+
+  // Derinlik sırasına göre 5 çiçek (4 gül + ortada beyaz lilyum)
+  const sorted = [...flowers].sort((a, b) => rot(a.x, a.y, a.z)[2] - rot(b.x, b.y, b.z)[2]);
+  for(const fl of sorted){
+    const sway = Math.sin(t * 1.4 + fl.x * 0.02) * 5;
+    if(fl.type === 'lily') drawLily(fl, t, sway);
+    else drawRose(fl, t, sway);
+  }
+
+  // Kurdele
+  const knot = proj(0, 128, 22);
+  ctx.beginPath();
+  ctx.arc(knot.x, knot.y, Math.max(5, 12 * knot.f), 0, Math.PI * 2);
+  ctx.fillStyle = '#ff79b0';
+  ctx.fill();
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
