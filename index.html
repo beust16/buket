@@ -1,17 +1,18 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sana Bir Buket ♡</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{width:100%;height:100%;overflow:hidden;background:#030207;color:#fff;font-family:Georgia,serif}
-  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-  canvas:active{cursor:grabbing}
-  .title{position:fixed;top:5%;left:0;width:100%;text-align:center;pointer-events:none;text-shadow:0 0 24px #dca7ff;z-index:2}
-  .title h1{font-weight:400;font-size:clamp(28px,6vw,58px);letter-spacing:.12em}
-  .hint{position:fixed;bottom:4%;left:0;width:100%;text-align:center;color:#bbaac8;font:11px Arial,sans-serif;letter-spacing:.14em;pointer-events:none;z-index:2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#030207;color:white;font-family:Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.title{position:fixed;top:5%;width:100%;text-align:center;pointer-events:none;text-shadow:0 0 24px #dca7ff;z-index:2}
+.title h1{font-weight:400;font-size:clamp(28px,6vw,58px);letter-spacing:.12em}
+.hint{position:fixed;bottom:4%;width:100%;text-align:center;color:#bbaac8;font:11px Arial;letter-spacing:.14em;pointer-events:none;z-index:2}
 </style>
 </head>
 <body>
@@ -19,224 +20,201 @@
 <div class="hint">SÜRÜKLE • YAKINLAŞTIR</div>
 <canvas id="c"></canvas>
 <script>
-const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
-let w = 0, h = 0, dpr = 1;
-let yaw = 0.16, pitch = -0.24, dist = 540;
-let dragging = false, lx = 0, ly = 0;
-const t0 = performance.now();
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+let w,h,dpr,yaw=.16,pitch=-.24,dist=540;
+let dragging=false,lx=0,ly=0;
+const start=performance.now();
 
 function resize(){
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
-  w = window.innerWidth;
-  h = window.innerHeight;
-  canvas.width = Math.floor(w * dpr);
-  canvas.height = Math.floor(h * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+ dpr=Math.min(devicePixelRatio||1,2);
+ w=innerWidth;h=innerHeight;
+ canvas.width=w*dpr;canvas.height=h*dpr;
+ ctx.setTransform(dpr,0,0,dpr,0,0);
 }
 resize();
-addEventListener('resize', resize);
+addEventListener('resize',resize);
 
-canvas.addEventListener('pointerdown', e => {
-  dragging = true; lx = e.clientX; ly = e.clientY;
-  canvas.setPointerCapture(e.pointerId);
+canvas.addEventListener('pointerdown',e=>{
+ dragging=true;lx=e.clientX;ly=e.clientY;
+ canvas.setPointerCapture(e.pointerId);
 });
-canvas.addEventListener('pointermove', e => {
-  if(!dragging) return;
-  yaw += (e.clientX - lx) * 0.008;
-  pitch = Math.max(-1.05, Math.min(0.95, pitch + (e.clientY - ly) * 0.008));
-  lx = e.clientX; ly = e.clientY;
+canvas.addEventListener('pointermove',e=>{
+ if(!dragging)return;
+ yaw+=(e.clientX-lx)*.008;
+ pitch=Math.max(-1.05,Math.min(.95,pitch+(e.clientY-ly)*.008));
+ lx=e.clientX;ly=e.clientY;
 });
-canvas.addEventListener('pointerup', () => { dragging = false; });
-canvas.addEventListener('wheel', e => {
-  e.preventDefault();
-  dist = Math.max(280, Math.min(920, dist + e.deltaY * 0.4));
-}, { passive: false });
+canvas.addEventListener('pointerup',()=>dragging=false);
+canvas.addEventListener('pointercancel',()=>dragging=false);
+canvas.addEventListener('wheel',e=>{
+ e.preventDefault();
+ dist=Math.max(280,Math.min(920,dist+e.deltaY*.4));
+},{passive:false});
 
-function rot(x, y, z){
-  const cy = Math.cos(yaw), sy = Math.sin(yaw);
-  const x1 = x * cy - z * sy;
-  const z1 = x * sy + z * cy;
-  const cx = Math.cos(pitch), sx = Math.sin(pitch);
-  const y1 = y * cx - z1 * sx;
-  const z2 = y * sx + z1 * cx;
-  return [x1, y1, z2];
+function rot(x,y,z){
+ const cy=Math.cos(yaw),sy=Math.sin(yaw);
+ let x1=x*cy-z*sy,z1=x*sy+z*cy;
+ const cx=Math.cos(pitch),sx=Math.sin(pitch);
+ return [x1,y*cx-z1*sx,y*sx+z1*cx];
 }
-function proj(x, y, z){
-  const [rx, ry, rz] = rot(x, y, z);
-  const f = dist / (dist + rz + 470);
-  return { x: w * 0.5 + rx * f, y: h * 0.56 + ry * f, z: rz, f };
+function proj(x,y,z){
+ const [rx,ry,rz]=rot(x,y,z);
+ const f=dist/(dist+rz+470);
+ return {x:w*.5+rx*f,y:h*.56+ry*f,z:rz,f};
 }
 
-const stars = Array.from({ length: 160 }, () => ({
-  x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + 0.4, p: Math.random() * 6.28
+const stars=Array.from({length:180},()=>({
+ x:Math.random(),y:Math.random(),
+ r:Math.random()*1.6+.4,p:Math.random()*6.28
 }));
 
-const flowers = [
-  { type: 'rose', x: -125, y: -48,  z: -12, s: 0.96, c1: '#c47aff', c2: '#55189e', core: '#e9c8ff' },
-  { type: 'rose', x:  125, y: -48,  z: -12, s: 0.96, c1: '#63b8ff', c2: '#13469e', core: '#cdeaff' },
-  { type: 'rose', x:  -66, y: -88,  z:  28, s: 0.92, c1: '#ff4b72', c2: '#8a0b28', core: '#ff9eb5' },
-  { type: 'rose', x:   66, y: -88,  z:  28, s: 0.92, c1: '#5a5070', c2: '#0f0c16', core: '#9285b0' },
-  { type: 'lily', x:    0, y: -142, z:  10, s: 1.24, c1: '#ffffff', c2: '#f3d8e6', core: '#ffcf5c' }
+const flowers=[
+ {type:'rose',x:-125,y:-48,z:-12,s:.96,c1:'#c47aff',c2:'#55189e',core:'#e9c8ff'},
+ {type:'rose',x:125,y:-48,z:-12,s:.96,c1:'#63b8ff',c2:'#13469e',core:'#cdeaff'},
+ {type:'rose',x:-66,y:-88,z:28,s:.92,c1:'#ff4b72',c2:'#8a0b28',core:'#ff9eb5'},
+ {type:'rose',x:66,y:-88,z:28,s:.92,c1:'#777080',c2:'#08060d',core:'#a99bbd'},
+ {type:'lily',x:0,y:-142,z:10,s:1.24,c1:'#fff',c2:'#f3d8e6',core:'#ffcf5c'}
 ];
 
-function drawStem(fl, sway){
-  const top = proj(fl.x + sway, fl.y + 18, fl.z);
-  const base = proj(fl.x * 0.14, 178, fl.z * 0.14);
-  const ctrl = proj(fl.x * 0.62 + sway * 0.4, (fl.y + 178) * 0.52, fl.z * 0.5);
+function stem(fl,sway){
+ const top=proj(fl.x+sway,fl.y+18,fl.z);
+ const base=proj(fl.x*.14,178,fl.z*.14);
+ const ctrl=proj(fl.x*.62+sway*.4,(fl.y+178)*.52,fl.z*.5);
+ ctx.beginPath();
+ ctx.moveTo(base.x,base.y);
+ ctx.quadraticCurveTo(ctrl.x,ctrl.y,top.x,top.y);
+ ctx.strokeStyle='#2d7a4f';
+ ctx.lineWidth=Math.max(2.5,6.5*top.f);
+ ctx.lineCap='round';ctx.stroke();
 
+ const leaf=proj(fl.x*.42+sway*.25,92,fl.z*.35);
+ ctx.save();
+ ctx.translate(leaf.x,leaf.y);
+ ctx.rotate(fl.x<0?-.55:.55);
+ ctx.beginPath();
+ ctx.ellipse(0,0,Math.max(8,22*top.f),Math.max(3.5,8.5*top.f),0,0,Math.PI*2);
+ ctx.fillStyle='#378c5b';ctx.fill();
+ ctx.restore();
+}
+
+function rose(fl,t,sway){
+ const top=proj(fl.x+sway,fl.y,fl.z);
+ const r=35*fl.s*top.f;
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4+t*.16;
+  const px=top.x+Math.cos(a)*r*.48;
+  const py=top.y+Math.sin(a)*r*.38;
+  const g=ctx.createRadialGradient(px-r*.15,py-r*.15,1,px,py,r*.9);
+  g.addColorStop(0,fl.c1);
+  g.addColorStop(1,fl.c2);
   ctx.beginPath();
-  ctx.moveTo(base.x, base.y);
-  ctx.quadraticCurveTo(ctrl.x, ctrl.y, top.x, top.y);
-  ctx.strokeStyle = '#2d7a4f';
-  ctx.lineWidth = Math.max(2.5, 6.5 * top.f);
-  ctx.lineCap = 'round';
-  ctx.stroke();
+  ctx.ellipse(px,py,r*.62,r*.43,a,0,Math.PI*2);
+  ctx.fillStyle=g;ctx.fill();
+ }
+ for(let i=0;i<6;i++){
+  const a=i*Math.PI/3-t*.14;
+  const px=top.x+Math.cos(a)*r*.24;
+  const py=top.y+Math.sin(a)*r*.19;
+  const g=ctx.createRadialGradient(px,py,0,px,py,r*.5);
+  g.addColorStop(0,fl.core);
+  g.addColorStop(1,fl.c2);
+  ctx.beginPath();
+  ctx.ellipse(px,py,r*.36,r*.25,a,0,Math.PI*2);
+  ctx.fillStyle=g;ctx.fill();
+ }
+ ctx.beginPath();
+ ctx.arc(top.x,top.y,Math.max(4,r*.22),0,Math.PI*2);
+ ctx.fillStyle=fl.core;ctx.fill();
+}
 
-  const leaf = proj((fl.x + base.x * 0) * 0.42 + sway * 0.25, 92, fl.z * 0.35);
+function lily(fl,t,sway){
+ const top=proj(fl.x+sway,fl.y,fl.z);
+ const len=56*fl.s*top.f;
+ for(let i=0;i<6;i++){
+  const a=i*Math.PI/3+Math.sin(t*.6+i)*.04;
   ctx.save();
-  ctx.translate(leaf.x, leaf.y);
-  ctx.rotate(fl.x < 0 ? -0.55 : 0.55);
+  ctx.translate(top.x,top.y);
+  ctx.rotate(a);
+  const g=ctx.createLinearGradient(0,0,0,-len);
+  g.addColorStop(0,'#f4d9e8');
+  g.addColorStop(.55,'#fff');
+  g.addColorStop(1,'#fff8fc');
   ctx.beginPath();
-  ctx.ellipse(0, 0, Math.max(8, 22 * top.f), Math.max(3.5, 8.5 * top.f), 0, 0, Math.PI * 2);
-  ctx.fillStyle = '#378c5b';
-  ctx.fill();
+  ctx.moveTo(0,0);
+  ctx.bezierCurveTo(-len*.36,-len*.32,-len*.32,-len*.85,0,-len);
+  ctx.bezierCurveTo(len*.32,-len*.85,len*.36,-len*.32,0,0);
+  ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0,-2);
+  ctx.lineTo(0,-len*.72);
+  ctx.strokeStyle='rgba(214,130,172,.45)';
+  ctx.lineWidth=Math.max(1,1.4*top.f);
+  ctx.stroke();
   ctx.restore();
-}
-
-function drawRose(fl, time, sway){
-  const top = proj(fl.x + sway, fl.y, fl.z);
-  const rBase = 35 * fl.s * top.f;
-
-  for(let i = 0; i < 8; i++){
-    const a = (i / 8) * Math.PI * 2 + time * 0.16;
-    const px = top.x + Math.cos(a) * rBase * 0.92;
-    const py = top.y + Math.sin(a) * rBase * 0.72;
-    const g = ctx.createRadialGradient(px, py, 1, px, py, rBase * 0.85);
-    g.addColorStop(0, fl.c1);
-    g.addColorStop(1, fl.c2);
-    ctx.beginPath();
-    ctx.ellipse(px, py, rBase * 0.62, rBase * 0.42, a, 0, Math.PI * 2);
-    ctx.fillStyle = g;
-    ctx.fill();
-  }
-  for(let i = 0; i < 6; i++){
-    const a = (i / 6) * Math.PI * 2 - time * 0.14 + 0.5;
-    const px = top.x + Math.cos(a) * rBase * 0.46;
-    const py = top.y + Math.sin(a) * rBase * 0.36;
-    const g = ctx.createRadialGradient(px, py, 0.5, px, py, rBase * 0.5);
-    g.addColorStop(0, fl.core);
-    g.addColorStop(1, fl.c2);
-    ctx.beginPath();
-    ctx.ellipse(px, py, rBase * 0.36, rBase * 0.25, a, 0, Math.PI * 2);
-    ctx.fillStyle = g;
-    ctx.fill();
-  }
+ }
+ for(let i=0;i<6;i++){
+  const a=i*Math.PI/3+.3;
+  const sx=top.x+Math.cos(a)*len*.36;
+  const sy=top.y+Math.sin(a)*len*.36;
   ctx.beginPath();
-  ctx.arc(top.x, top.y, Math.max(4, rBase * 0.25), 0, Math.PI * 2);
-  ctx.fillStyle = fl.core;
-  ctx.fill();
-}
-
-function drawLily(fl, time, sway){
-  const top = proj(fl.x + sway, fl.y, fl.z);
-  const len = 56 * fl.s * top.f;
-
-  for(let i = 0; i < 6; i++){
-    const a = (i / 6) * Math.PI * 2 + Math.sin(time * 0.6 + i) * 0.04;
-    ctx.save();
-    ctx.translate(top.x, top.y);
-    ctx.rotate(a);
-    const g = ctx.createLinearGradient(0, 0, 0, -len);
-    g.addColorStop(0, '#f4d9e8');
-    g.addColorStop(0.55, '#ffffff');
-    g.addColorStop(1, '#fff8fc');
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.bezierCurveTo(-len * 0.36, -len * 0.32, -len * 0.32, -len * 0.85, 0, -len);
-    ctx.bezierCurveTo( len * 0.32, -len * 0.85,  len * 0.36, -len * 0.32, 0, 0);
-    ctx.fillStyle = g;
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(0, -2);
-    ctx.lineTo(0, -len * 0.72);
-    ctx.strokeStyle = 'rgba(214, 130, 172, 0.45)';
-    ctx.lineWidth = Math.max(1, 1.4 * top.f);
-    ctx.stroke();
-    ctx.restore();
-  }
-  for(let i = 0; i < 6; i++){
-    const a = (i / 6) * Math.PI * 2 + 0.3;
-    const sx = top.x + Math.cos(a) * len * 0.36;
-    const sy = top.y + Math.sin(a) * len * 0.36;
-    ctx.beginPath();
-    ctx.moveTo(top.x, top.y);
-    ctx.lineTo(sx, sy);
-    ctx.strokeStyle = '#f5d27a';
-    ctx.lineWidth = Math.max(1, 1.5 * top.f);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(sx, sy, Math.max(2.2, 3.6 * top.f), 0, Math.PI * 2);
-    ctx.fillStyle = '#c8733c';
-    ctx.fill();
-  }
+  ctx.moveTo(top.x,top.y);ctx.lineTo(sx,sy);
+  ctx.strokeStyle='#f5d27a';
+  ctx.lineWidth=Math.max(1,1.5*top.f);ctx.stroke();
   ctx.beginPath();
-  ctx.arc(top.x, top.y, Math.max(4, 8.5 * top.f), 0, Math.PI * 2);
-  ctx.fillStyle = fl.core;
-  ctx.fill();
+  ctx.arc(sx,sy,Math.max(2.2,3.6*top.f),0,Math.PI*2);
+  ctx.fillStyle='#c8733c';ctx.fill();
+ }
+ ctx.beginPath();
+ ctx.arc(top.x,top.y,Math.max(4,8.5*top.f),0,Math.PI*2);
+ ctx.fillStyle=fl.core;ctx.fill();
 }
 
 function frame(now){
-  const t = (now - t0) * 0.001;
-  const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
-  bg.addColorStop(0, '#1b0d33');
-  bg.addColorStop(1, '#030207');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, w, h);
+ const t=(now-start)*.001;
+ const bg=ctx.createRadialGradient(w*.5,h*.45,20,w*.5,h*.5,Math.max(w,h)*.78);
+ bg.addColorStop(0,'#1b0d33');
+ bg.addColorStop(1,'#030207');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
 
-  for(const s of stars){
-    const alpha = 0.3 + 0.65 * Math.sin(t * 2 + s.p);
-    ctx.fillStyle = `rgba(245,225,255,${alpha.toFixed(2)})`;
-    ctx.beginPath();
-    ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
-    ctx.fill();
-  }
+ for(const s of stars){
+  const alpha=.3+.65*Math.sin(t*2+s.p);
+  ctx.fillStyle=`rgba(245,225,255,${alpha.toFixed(2)})`;
+  ctx.beginPath();ctx.arc(s.x*w,s.y*h,s.r,0,Math.PI*2);ctx.fill();
+ }
 
-  for(const fl of flowers){
-    const sway = Math.sin(t * 1.4 + fl.x * 0.02) * 5;
-    drawStem(fl, sway);
-  }
+ for(const fl of flowers){
+  stem(fl,Math.sin(t*1.4+fl.x*.02)*5);
+ }
 
-  const wrapTopL = proj(-142, 18, 0), wrapTopR = proj(142, 18, 0), wrapBot = proj(0, 205, 0);
-  const wg = ctx.createLinearGradient(wrapTopL.x, wrapTopL.y, wrapBot.x, wrapBot.y);
-  wg.addColorStop(0, 'rgba(245,228,255,0.24)');
-  wg.addColorStop(1, 'rgba(110,66,178,0.16)');
-  ctx.beginPath();
-  ctx.moveTo(wrapTopL.x, wrapTopL.y);
-  ctx.lineTo(wrapTopR.x, wrapTopR.y);
-  ctx.lineTo(wrapBot.x, wrapBot.y);
-  ctx.closePath();
-  ctx.fillStyle = wg;
-  ctx.strokeStyle = 'rgba(235,198,255,0.5)';
-  ctx.lineWidth = 1.5;
-  ctx.fill();
-  ctx.stroke();
+ const left=proj(-142,18,0);
+ const right=proj(142,18,0);
+ const bottom=proj(0,205,0);
+ const wg=ctx.createLinearGradient(left.x,left.y,bottom.x,bottom.y);
+ wg.addColorStop(0,'rgba(245,228,255,.24)');
+ wg.addColorStop(1,'rgba(110,66,178,.16)');
+ ctx.beginPath();
+ ctx.moveTo(left.x,left.y);
+ ctx.lineTo(right.x,right.y);
+ ctx.lineTo(bottom.x,bottom.y);
+ ctx.closePath();
+ ctx.fillStyle=wg;
+ ctx.strokeStyle='rgba(235,198,255,.5)';
+ ctx.lineWidth=1.5;ctx.fill();ctx.stroke();
 
-  const sorted = [...flowers].sort((a, b) => rot(a.x, a.y, a.z)[2] - rot(b.x, b.y, b.z)[2]);
-  for(const fl of sorted){
-    const sway = Math.sin(t * 1.4 + fl.x * 0.02) * 5;
-    if(fl.type === 'lily') drawLily(fl, t, sway);
-    else drawRose(fl, t, sway);
-  }
+ const sorted=[...flowers].sort((a,b)=>rot(a.x,a.y,a.z)[2]-rot(b.x,b.y,b.z)[2]);
+ for(const fl of sorted){
+  const sway=Math.sin(t*1.4+fl.x*.02)*5;
+  if(fl.type==='lily')lily(fl,t,sway);
+  else rose(fl,t,sway);
+ }
 
-  const knot = proj(0, 128, 22);
-  ctx.beginPath();
-  ctx.arc(knot.x, knot.y, Math.max(5, 12 * knot.f), 0, Math.PI * 2);
-  ctx.fillStyle = '#ff79b0';
-  ctx.fill();
+ const knot=proj(0,128,22);
+ ctx.beginPath();
+ ctx.arc(knot.x,knot.y,Math.max(5,12*knot.f),0,Math.PI*2);
+ ctx.fillStyle='#ff79b0';ctx.fill();
 
-  requestAnimationFrame(frame);
+ requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 </script>
